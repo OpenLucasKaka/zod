@@ -135,7 +135,8 @@ function resolveRef(ref: string, ctx: ConversionContext): JSONSchema.JSONSchema 
 
   // walk every segment, so a pointer into a definition reaches the subschema it names rather than the definition
   let target: unknown = ctx.rootSchema;
-  for (const segment of pointer.split("/").filter(Boolean)) {
+  // an empty segment is the key "", so only the leading "/" is dropped
+  for (const segment of pointer.split("/").slice(1)) {
     const key = decodeJSONPointerSegment(segment);
     if (typeof target !== "object" || target === null || !Object.prototype.hasOwnProperty.call(target, key)) {
       throw new Error(`Reference not found: ${ref}`);

@@ -546,15 +546,22 @@ test("local $ref resolution walks the whole JSON Pointer", () => {
     }).success
   ).toBe(false);
 
-  // a missing segment, an inherited name, a non-schema target and an anchor all stay unresolved
+  // a missing segment, an inherited name, a non-schema target, an anchor and an empty segment all stay unresolved
   for (const $ref of [
     "#/$defs/Envelope/properties/missing",
     "#/$defs/constructor",
     "#/$defs/Envelope/type",
     "#Envelope",
+    "#/$defs/",
+    "#/$defs//Envelope",
   ]) {
     expect(() => fromJSONSchema({ $defs: defs, $ref })).toThrow("Reference not found");
   }
+
+  // an empty segment names the key ""
+  const empty = fromJSONSchema({ $defs: { "": { type: "string" } }, $ref: "#/$defs/" });
+  expect(empty.safeParse("a").success).toBe(true);
+  expect(empty.safeParse(1).success).toBe(false);
 });
 
 test("local $ref resolution unescapes JSON Pointer tokens", () => {
